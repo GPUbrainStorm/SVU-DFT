@@ -1,0 +1,1112 @@
+<!Doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>DFT Analyzer</title>
+    <!-- CSS styles -->
+    <style>
+      /* define main colors */
+      :root {
+        --bg: #05060a;
+        --panel: rgba(16, 24, 38, 0.92);
+        --accent: #2bd1ff;
+        --accent-soft: rgba(43, 209, 255, 0.25);
+        --text: #dce8ff;
+        --muted: #7f8ea8;
+        --error: #ff6f6f;
+        --success: #43ffb6;
+      }
+      * { box-sizing: border-box; }
+      /* body style with gradient background */
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Roboto, sans-serif;
+        background: radial-gradient(circle at top, rgba(15, 35, 60, 0.8), var(--bg));
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 16px;
+      }
+      /* main container style */
+      .section {
+        width: min(900px, 100%);
+        background: var(--panel);
+        border: 1px solid rgba(63, 137, 176, 0.35);
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), inset 0 0 30px var(--accent-soft);
+        border-radius: 20px;
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+      /* animated gradient overlay */
+      .section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(120deg, rgba(43, 209, 255, 0.25), transparent 45%, rgba(67, 255, 182, 0.18));
+        mix-blend-mode: screen;
+        opacity: 0.6;
+      }
+      /* text styles */
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 5vw, 36px);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      p.subtitle {
+        margin: 0 0 32px;
+        color: var(--muted);
+        font-size: 16px;
+        max-width: 80ch;
+      }
+      form {
+        display: grid;
+        gap: 20px;
+        position: relative;
+        z-index: 1;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      label {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--muted);
+      }
+      input[type="file"] {
+        padding: 16px;
+        background: rgba(8, 14, 24, 0.85);
+        border: 1px solid rgba(43, 209, 255, 0.35);
+        border-radius: 12px;
+        color: var(--text);
+        cursor: pointer;
+      }
+      input[type="checkbox"] {
+        accent-color: var(--accent);
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+      .terms {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font-size: 14px;
+        color: var(--muted);
+        background: rgba(8, 14, 24, 0.7);
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(43, 209, 255, 0.2);
+      }
+      /* button styles */
+      button {
+        align-self: start;
+        padding: 14px 28px;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1.6px;
+        color: var(--text);
+        background: linear-gradient(120deg, rgba(43, 209, 255, 0.85), rgba(67, 255, 182, 0.75));
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        box-shadow: 0 12px 30px rgba(43, 209, 255, 0.2);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      button:not(:disabled):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 36px rgba(43, 209, 255, 0.35);
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .secondary {
+        background: rgba(8, 14, 24, 0.85);
+        border: 1px solid rgba(43, 209, 255, 0.35);
+        color: var(--accent);
+      }
+/* heatmap viewer styles */
+.heatmap-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: stretch;
+}
+.heatmap-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+}
+.heatmap-preview img {
+  width: min(560px, 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(43, 209, 255, 0.35);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+}
+.heatmap-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.inline-btn {
+  padding: 10px 22px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: var(--accent);
+  background: rgba(8, 14, 24, 0.72);
+  border: 1px solid rgba(43, 209, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.inline-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(43, 209, 255, 0.25);
+}
+.inline-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+/* interactive heatmap styles */
+.interactive-container {
+  width: 100%;
+  display: none;
+  background: rgba(8, 14, 24, 0.6);
+  border: 1px solid rgba(43, 209, 255, 0.22);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: inset 0 0 25px rgba(43, 209, 255, 0.15);
+}
+.interactive-container.visible {
+  display: block;
+}
+.interactive-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.interactive-plot {
+  min-height: 330px;
+}
+.interactive-loading {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 0.8px;
+}
+.interactive-error {
+  text-align: center;
+  color: var(--error);
+  font-size: 14px;
+}
+.overview-container {
+  display: none;
+  justify-content: center;
+}
+.overview-container.visible {
+  display: flex;
+}
+.overview-container img {
+  width: min(580px, 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(43, 209, 255, 0.35);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+}
+/* credits section styles */
+.credits {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(8, 14, 24, 0.55);
+  border: 1px solid rgba(43, 209, 255, 0.18);
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.credits-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+.credits-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(43, 209, 255, 0.4);
+  color: var(--accent);
+  font-size: 14px;
+}
+.credits-details {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 2px;
+}
+.credits details {
+  margin-left: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.credits details summary {
+  cursor: pointer;
+  color: var(--accent);
+  outline: none;
+}
+.credits details summary::marker {
+  color: var(--accent);
+}
+.credits details pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(5, 10, 18, 0.7);
+  border: 1px solid rgba(43, 209, 255, 0.15);
+  color: var(--muted);
+  white-space: pre-wrap;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+}
+/* buttons and show/hide animations */
+.btn-pulse {
+  animation: analyze-btn-pulse 360ms cubic-bezier(0.17, 0.89, 0.42, 1.01);
+}
+.result-card.animate-in {
+  animation: result-card-pop 420ms cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+.section.pop-enter {
+  animation: section-pop-in 320ms cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+}
+.section.pop-exit {
+  animation: section-pop-out 240ms cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
+}
+/* responsive adjustments for mobile view */
+@media (min-width: 1024px) {
+  .interactive-plot {
+    min-height: 380px;
+  }
+}
+@media (max-width: 720px) {
+  .interactive-container {
+    padding: 16px;
+  }
+  .interactive-grid {
+    gap: 18px;
+    grid-template-columns: 1fr;
+  }
+  .interactive-plot {
+    min-height: 280px;
+  }
+  .overview-container img {
+    width: 100%;
+  }
+}
+/* animation keyframes */
+@keyframes analyze-btn-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+@keyframes result-card-pop {
+  0% { transform: scale(0.94) translateY(16px); opacity: 0; }
+  60% { transform: scale(1.04) translateY(-6px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes section-pop-in {
+  0% { transform: scale(0.82) translateY(24px); opacity: 0; }
+  60% { transform: scale(1.06) translateY(-6px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes section-pop-out {
+  0% { transform: scale(1) translateY(0); opacity: 1; }
+  100% { transform: scale(0.85) translateY(18px); opacity: 0; }
+}
+@keyframes backdrop-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* result card styles */
+.result-card {
+  margin-top: 32px;
+  padding: 24px;
+  border-radius: 16px;
+  background: rgba(5, 10, 18, 0.85);
+  border: 1px solid rgba(43, 209, 255, 0.2);
+  display: none;
+  gap: 18px;
+}
+.result-card.visible {
+  display: grid;
+}
+.progress {
+  width: 100%;
+  height: 8px;
+  background: rgba(15, 25, 40, 0.9);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(43, 209, 255, 0.25);
+  margin-bottom: 18px;
+  display: none;
+}
+.progress.visible { display: block; }
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(43, 209, 255, 0.9), rgba(67, 255, 182, 0.9));
+  transition: width 0.2s ease;
+}
+      .result-status {
+        font-size: 18px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+      .result-status.fake { color: var(--error); }
+      .result-status.real { color: var(--success); }
+      .result-details {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .advanced {
+        background: rgba(8, 14, 24, 0.6);
+        border: 1px solid rgba(43, 209, 255, 0.15);
+        border-radius: 12px;
+        padding: 16px;
+        color: var(--muted);
+        font-size: 13px;
+        overflow: auto;
+        max-height: 260px;
+        white-space: pre-wrap;
+      }
+      .bad-news {
+        color: var(--error);
+      }
+.section-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+      }
+      .section-backdrop.visible {
+        display: flex;
+        animation: backdrop-fade-in 200ms ease forwards;
+      }
+.section {
+  background: rgba(5, 10, 18, 0.96);
+  border: 1px solid rgba(43, 209, 255, 0.35);
+  border-radius: 18px;
+  width: min(96vw, 1100px);
+  padding: 20px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.75);
+  position: relative;
+  color: var(--text);
+  transform-origin: center;
+}
+.section.wide {
+  max-height: 90vh;
+  max-width: 1100px;
+  overflow: auto;
+}
+      .section h2 {
+        margin: 0 0 12px;
+        font-size: 20px;
+        letter-spacing: 1.5px;
+      }
+      .section img {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid rgba(43, 209, 255, 0.25);
+      }
+      .close-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: transparent;
+        border: 1px solid rgba(43, 209, 255, 0.35);
+        border-radius: 50%;
+        width: 34px;
+        height: 34px;
+        color: var(--accent);
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+      }
+      .warningMessage {
+        margin-top: 18px;
+        font-size: 14px;
+        color: var(--error);
+        display: none;
+      }
+      .warningMessage.visible { display: block; }
+      @media (max-width: 600px) {
+        .section { padding: 24px; }
+        .terms { flex-direction: column; }
+        .section { width: 94vw; padding: 16px; }
+        .section.wide { max-height: 88vh; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Main section -->
+    <main class="section">
+      <h1>Deepfake Detection Web App</h1>
+      <p class="subtitle">
+        This app will sample faces, classify them using the latest trained  deep fake detection model,
+        and predict their authenticity.
+      </p>
+      <!-- Upload video form -->
+      <form id="upload-form" enctype="multipart/form-data" action="{% url 'upload_and_analyze' %}">
+        {% csrf_token %}
+        <div class="field">
+          <label for="video-input">Select Your Video</label>
+          <span class="credits-details">It is recommended to use good quality videos with short durations for a balance between accuracy and processing time.</span>
+          <input id="video-input" type="file" name="file" accept="video/*" required>
+        </div>
+        
+        <label class="terms">
+          <input type="checkbox" id="terms-checkbox" name="terms">
+          <span>
+            I agree that the uploaded video may be stored and used to improve future detection models.
+            I confirm that I have the rights to analyze and share this content.
+          </span>
+        </label>
+
+        <!--  Analysis or heatmap buttons -->
+        <div class="actions">
+          <button type="submit" id="analyze-btn" disabled>Analyze Video</button>
+          <button type="button" class="secondary" id="heatmap-btn">Model Heatmap</button>
+        </div>
+        <div class="warningMessage" id="warningMessage"></div>
+      </form>
+
+      <!-- Result card / hidden by default -->
+      <section class="result-card" id="result-card">
+        <div class="progress" id="progress-container">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div>
+          <div class="result-status" id="result-status"></div>
+          <div class="result-details" id="result-summary"></div>
+        </div>
+        <details>
+          <summary style="cursor:pointer; color: var(--accent);">Advanced Diagnostics</summary>
+          <div class="advanced" id="advanced-details"></div>
+        </details>
+      </section>
+      <!-- Credits and acknowledgements for the datasets -->
+      <section class="credits">
+        <div class="credits-header">
+          <span class="credits-icon" aria-hidden="true">&#9432;</span>
+          <span>Credits</span>
+        </div>
+        <div class="credits-details">
+          <div>Syrian Virtual University</div>
+          <div>ISE - Intelligent Systems</div>
+          <div>Student: Mohamad Darwish</div>
+          <div>Student ID: Mohammad_101094</div>
+          <div>Supervisor: Dr. Ali Nedal Mohammad</div>
+        </div>
+        <details>
+          <summary>Dataset acknowledgements</summary>
+          <pre>@inproceedings{Celeb_DF_cvpr20,
+  author = {Yuezun Li and Xin Yang and Pu Sun and Honggang Qi and Siwei Lyu},
+  title = {Celeb-DF: A Large-scale Challenging Dataset for DeepFake Forensics},
+  booktitle= {IEEE Conference on Computer Vision and Patten Recognition (CVPR)},
+  year = {2020}}</pre>
+          <pre>@inproceedings{roessler2019faceforensicspp,
+  author = {Andreas R\"ossler and Davide Cozzolino and Luisa Verdoliva and Christian Riess and Justus Thies and Matthias Nie{\ss}ner},
+  title = {Face{F}orensics++: Learning to Detect Manipulated Facial Images},
+  booktitle= {International Conference on Computer Vision (ICCV)},
+  year = {2019}}</pre>
+        </details>
+      </section>
+    </main>
+    <!-- Heatmap section -->
+    <div class="section-backdrop" id="heatmap-section">
+      <div class="section wide">
+        <button class="close-btn" type="button" id="close-section">&times;</button>
+        <h2>Interactive Training Data</h2>
+        <div id="heatmap-content">Loading…</div>
+      </div>
+    </div>
+    <!-- JavaScript code -->
+    <script>
+      // Elements and variables
+      const form = document.getElementById("upload-form");
+      const analyzeBtn = document.getElementById("analyze-btn");
+      const termsCheckbox = document.getElementById("terms-checkbox");
+      const warningMessage = document.getElementById("warningMessage");
+      const resultCard = document.getElementById("result-card");
+      const resultStatus = document.getElementById("result-status");
+      const resultSummary = document.getElementById("result-summary");
+      const advancedDetails = document.getElementById("advanced-details");
+      const progressContainer = document.getElementById("progress-container");
+      const progressBar = document.getElementById("progress-bar");
+      const heatmapBtn = document.getElementById("heatmap-btn");
+      const heatmapsection = document.getElementById("heatmap-section");
+      const heatmapContent = document.getElementById("heatmap-content");
+      const closesection = document.getElementById("close-section");
+      const heatmapDialog = heatmapsection.querySelector(".section");
+      let progressTimer = null;
+      // Add event listener to terms checkbox
+      termsCheckbox.addEventListener("change", () => {
+        analyzeBtn.disabled = !termsCheckbox.checked;
+      });
+      // Function to get CSRF token from cookies
+      const getCookie = (name) => {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(";").shift();
+        return null;
+      };
+      // warningMessage for error reporting
+      const resetwarningMessage = () => {
+        warningMessage.textContent = "";
+        warningMessage.classList.remove("visible");
+      };
+
+      const showwarningMessage = (message) => {
+        warningMessage.textContent = message;
+        warningMessage.classList.add("visible");
+      };
+      // Button pulse animation on click
+      const triggerButtonPulse = () => {
+        analyzeBtn.classList.remove("btn-pulse");
+        void analyzeBtn.offsetWidth;
+        analyzeBtn.classList.add("btn-pulse");
+        analyzeBtn.addEventListener("animationend", function handlePulse() {
+          analyzeBtn.classList.remove("btn-pulse");
+          analyzeBtn.removeEventListener("animationend", handlePulse);
+        });
+      };
+      // Result card animation
+      const triggerResultAnimation = () => {
+        resultCard.classList.remove("animate-in");
+        void resultCard.offsetWidth;
+        resultCard.classList.add("animate-in");
+        resultCard.addEventListener("animationend", function handleCardAnim() {
+          resultCard.classList.remove("animate-in");
+          resultCard.removeEventListener("animationend", handleCardAnim);
+        });
+      };
+
+      // Heatmap section open/close
+      const openHeatmapsection = () => {
+        heatmapsection.classList.add("visible");
+        heatmapDialog.classList.remove("pop-exit");
+        heatmapDialog.classList.add("pop-enter");
+        heatmapDialog.addEventListener("animationend", function handleOpen() {
+          heatmapDialog.classList.remove("pop-enter");
+          heatmapDialog.removeEventListener("animationend", handleOpen);
+        });
+      };
+
+      // Close heatmap section
+      const closeHeatmapsection = () => {
+        if (!heatmapsection.classList.contains("visible")) return;
+        heatmapDialog.classList.remove("pop-enter");
+        heatmapDialog.classList.add("pop-exit");
+        heatmapDialog.addEventListener("animationend", function handleClose() {
+          heatmapDialog.classList.remove("pop-exit");
+          heatmapsection.classList.remove("visible");
+          heatmapDialog.removeEventListener("animationend", handleClose);
+        });
+      };
+
+      // Analyze progress bar control
+      const showProgress = (startValue = 10) => {
+        progressBar.style.width = `${startValue}%`;
+        progressContainer.classList.add("visible");
+        if (progressTimer) clearInterval(progressTimer);
+        progressTimer = setInterval(() => {
+          const current = parseFloat(progressBar.style.width) || 0;
+          if (current < 85) {
+            progressBar.style.width = `${Math.min(85, current + (Math.random() * 6))}%`;
+          }
+        }, 250);
+      };
+      // Stop progress bar and wait for completion
+      const stopProgress = (complete = false) => {
+        if (progressTimer) {
+          clearInterval(progressTimer);
+          progressTimer = null;
+        }
+        if (complete) {
+          progressBar.style.width = "100%";
+          setTimeout(() => {
+            progressContainer.classList.remove("visible");
+            progressBar.style.width = "0%";
+          }, 600);
+        } else {
+          progressContainer.classList.remove("visible");
+          progressBar.style.width = "0%";
+        }
+      };
+      // Analyze button submission handler
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        resetwarningMessage();
+        if (!termsCheckbox.checked) {
+          showwarningMessage("Please accept the terms before submitting.");
+          return;
+        }
+        const fileInput = document.getElementById("video-input");
+        if (!fileInput.files.length) {
+          showwarningMessage("Select a video file to analyze.");
+          return;
+        }
+        const selected = fileInput.files[0];
+        const looksLikeVideo = selected.type.startsWith("video/") || /\.(mp4|mov|avi|mkv|webm|flv|wmv)$/i.test(selected.name);
+        if (!looksLikeVideo) {
+          showwarningMessage("This file does not look like a video. Please choose a valid video file.");
+          fileInput.value = "";
+          return;
+        }
+        // Start analysis animation 
+        triggerButtonPulse();
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "Analyzing…";
+        resultCard.classList.add("visible");
+        resultStatus.textContent = "PROCESSING…";
+        resultStatus.className = "result-status";
+        resultSummary.textContent = "Running the deep fake analysis. This may take a moment.";
+        advancedDetails.textContent = "";
+        showProgress();
+        // Prepare the video data and send to backend
+        const formData = new FormData(form);
+        try {
+          const response = await fetch(form.getAttribute("action") || "{% url 'upload_and_analyze' %}", {
+            method: "POST",
+            headers: {
+              "X-CSRFToken": getCookie("csrftoken") || "",
+            },
+            body: formData,
+          });
+          // Handle the response
+          const payload = await response.json();
+          if (!response.ok) {
+            throw new Error(payload.error || "Analysis failed.");
+          }
+
+          renderResult(payload);
+        } catch (err) {
+          stopProgress(false);
+          showwarningMessage(err.message || "Unexpected error occurred.");
+        } finally {
+          analyzeBtn.disabled = !termsCheckbox.checked;
+          analyzeBtn.textContent = "Analyze Video";
+        }
+      });
+
+      function renderResult(payload) {
+        stopProgress(true);
+        if (!payload || !payload.result) {
+          showwarningMessage("Malformed response from server.");
+          return;
+        }
+        // Parse and display the results
+        const { result } = payload;
+        const prob = typeof result.probability === "number" ? result.probability : parseFloat(result.probability || 0);
+        const label = result.label_balanced || result.label_strict || (prob >= 0.5 ? "fake" : "real");
+        const fakeConfidence = Math.round(prob * 1000) / 10;
+        const realConfidence = Math.round((1 - prob) * 1000) / 10;
+        const primaryConfidence = label === "fake" ? fakeConfidence : realConfidence;
+
+        let displayLabel;
+        if (label === "fake" && fakeConfidence < 60) {
+          displayLabel = "Might be Fake";
+        } else if (label === "real" && realConfidence < 60) {
+          displayLabel = "Might be Real";
+        } else {
+          displayLabel = label === "fake" ? "Fake" : "Real";
+        }
+        // Update result card
+        resultStatus.textContent = `${displayLabel.toUpperCase()} · ${primaryConfidence}% confidence`;
+        resultStatus.className = `result-status ${label === "fake" ? "fake" : "real"}`;
+
+        const summary = result.summary || {};
+        const lines = [
+          `Frames scanned: ${summary.sampled_frames ?? "?"}`,
+          `Faces detected: ${summary.faces_total ?? "?"}`,
+          `Aggregator: ${(result.debug && result.debug.agg) || "top-k mean"}`,
+        ];
+        const narrative = label === "fake"
+          ? (displayLabel.startsWith("Might") ? "Signals suggest possible manipulation." : "Signals indicate manipulation.")
+          : (displayLabel.startsWith("Might") ? "No strong fake evidence detected, but vigilance advised." : "No manipulations detected above the decision threshold.");
+        resultSummary.textContent = `Inference completed. ${narrative} (${lines.join(" · ")})`;
+        // Advanced details in JSON format
+        const advanced = {
+          job_id: payload.job_id,
+          probability: prob,
+          label_balanced: result.label_balanced,
+          label_strict: result.label_strict,
+          threshold: result.debug ? result.debug.threshold || null : null,
+          summary,
+          debug: result.debug,
+          model_info: result.model_info,
+          per_crop_preview: result.per_crop ? result.per_crop.slice(0, 10) : [],
+        };
+        advancedDetails.textContent = JSON.stringify(advanced, null, 2);
+
+        resultCard.classList.add("visible");
+        triggerResultAnimation();
+      }
+      // Plotly loader for interactive heatmap
+      const ensurePlotly = (() => {
+        let loader = null;
+        return () => {
+          if (window.Plotly) return Promise.resolve(window.Plotly);
+          if (!loader) {
+            loader = new Promise((resolve, reject) => {
+              const script = document.createElement("script");
+              script.src = "https://cdn.plot.ly/plotly-2.27.0.min.js";
+              script.onload = () => resolve(window.Plotly);
+              script.onerror = () => reject(new Error("Unable to load Plotly for interactive heatmap."));
+              document.head.appendChild(script);
+            });
+          }
+          return loader;
+        };
+      })();
+
+      // Render the interactive heatmap, metrics, and aggregate stats
+      const renderInteractiveHeatmap = (container, payload, stats = {}) => {
+        const baseFont = "'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif";
+        const interactiveGrid = document.createElement("div");
+        interactiveGrid.className = "interactive-grid";
+        const weightsPlot = document.createElement("div");
+        weightsPlot.className = "interactive-plot";
+        const metricsPlot = document.createElement("div");
+        metricsPlot.className = "interactive-plot";
+        const confusionPlot = document.createElement("div");
+        confusionPlot.className = "interactive-plot";
+        const statsPlot = document.createElement("div");
+        statsPlot.className = "interactive-plot";
+        interactiveGrid.append(weightsPlot, metricsPlot, confusionPlot, statsPlot);
+        container.innerHTML = "";
+        container.append(interactiveGrid);
+        // Weights heatmap plotting
+        const weightPayload = (payload.weights && payload.weights.smooth && payload.weights.smooth.values && payload.weights.smooth.values.length)
+          ? payload.weights.smooth
+          : (payload.weights ? payload.weights.raw : null);
+        if (!weightPayload || !weightPayload.values || !weightPayload.values.length) {
+          weightsPlot.innerHTML = "<p class='interactive-error'>No weight data available.</p>";
+        } else {
+          const heatmapTrace = {
+            z: weightPayload.values,
+            x: weightPayload.axes ? weightPayload.axes.x : undefined,
+            y: weightPayload.axes ? weightPayload.axes.y : undefined,
+            type: "heatmap",
+            colorscale: "Portland",
+            hoverongap: false,
+            zsmooth: "best",
+            hovertemplate: "X %{x:.2f}<br>Y %{y:.2f}<br>Weight %{z:.4f}<extra></extra>",
+          };
+          const heatmapLayout = {
+            title: { text: "FC Weight Heatmap", font: { size: 16 } },
+            margin: { t: 40, r: 20, b: 60, l: 60 },
+            xaxis: { title: "Flattened Feature X" },
+            yaxis: { title: "Flattened Feature Y", scaleanchor: "x", scaleratio: 1 },
+            paper_bgcolor: "rgba(8, 14, 24, 0)",
+            plot_bgcolor: "rgba(8, 14, 24, 0.35)",
+            font: { family: baseFont, color: "#dce8ff" },
+          };
+          Plotly.newPlot(weightsPlot, [heatmapTrace], heatmapLayout, {
+            displaylogo: false,
+            responsive: true,
+            scrollZoom: true,
+          });
+        }
+        // Metrics plotting
+        const metricsPayload = payload.metrics || {};
+        const smoothMeta = metricsPayload.smooth || {};
+        const rawMeta = metricsPayload.raw || {};
+        const smoothEpochs = Array.isArray(smoothMeta.epochs) ? smoothMeta.epochs : [];
+        const rawEpochs = Array.isArray(rawMeta.epochs) ? rawMeta.epochs : [];
+        const metricLines = metricsPayload.lines || {};
+        const trainLines = metricLines.train || {};
+        const valLines = metricLines.val || {};
+
+        const pickSeries = (entry) => {
+          if (!entry) return null;
+          if (entry.smooth && smoothEpochs.length && entry.smooth.length === smoothEpochs.length) {
+            return { x: smoothEpochs, y: entry.smooth };
+          }
+          if (entry.raw && rawEpochs.length && entry.raw.length === rawEpochs.length) {
+            return { x: rawEpochs, y: entry.raw };
+          }
+          if (entry.raw && entry.raw.length) {
+            return {
+              x: entry.raw.map((_, idx) => idx + 1),
+              y: entry.raw,
+            };
+          }
+          return null;
+        };
+
+        const requestedSeries = [
+          { entry: trainLines["train_loss"], label: "Train Loss", color: "#ff6b6b" },
+          { entry: valLines["val_acc"], label: "Validation Accuracy", color: "#54a0ff" },
+          { entry: valLines["val_rec"], label: "Validation Recall", color: "#1dd1a1" },
+          { entry: valLines["val_prec"], label: "Validation Precision", color: "#ff9f43" },
+        ];
+
+        const metricTraces = requestedSeries
+          .map(({ entry, label, color }) => {
+            const series = pickSeries(entry);
+            if (!series) return null;
+            return {
+              x: series.x,
+              y: series.y,
+              type: "scatter",
+              mode: "lines",
+              name: label,
+              line: { color },
+              hovertemplate: `Epoch %{x:.2f}<br>${label}: %{y:.4f}<extra></extra>`,
+            };
+          })
+          .filter(Boolean);
+
+        if (!metricTraces.length) {
+          metricsPlot.innerHTML = "<p class='interactive-error'>Training metrics are not available yet.</p>";
+        } else {
+          const metricLayout = {
+            title: { text: "Training Metrics (Loss · Accuracy · Recall · Precision)", font: { size: 16 } },
+            margin: { t: 40, r: 20, b: 50, l: 60 },
+            xaxis: { title: "Epoch" },
+            yaxis: { title: "Value" },
+            legend: { orientation: "h", y: -0.2 },
+            hovermode: "x",
+            paper_bgcolor: "rgba(8, 14, 24, 0)",
+            plot_bgcolor: "rgba(8, 14, 24, 0.35)",
+            font: { family: baseFont, color: "#dce8ff" },
+          };
+          Plotly.newPlot(metricsPlot, metricTraces, metricLayout, {
+            displaylogo: false,
+            responsive: true,
+            scrollZoom: true,
+          });
+        }
+
+        // Confusion matrix plotting (latest epoch)
+        const confusionLines = metricLines.confusion || {};
+        const latestSnapshot = metricsPayload.latest_snapshot || {};
+        const latestValue = (key) => {
+          const line = confusionLines[key];
+          if (line && Array.isArray(line.raw) && line.raw.length) {
+            return Number(line.raw[line.raw.length - 1]);
+          }
+          if (latestSnapshot[key] !== undefined) {
+            return Number(latestSnapshot[key]);
+          }
+          return null;
+        };
+        const tn = latestValue("tn");
+        const fp = latestValue("fp");
+        const fn = latestValue("fn");
+        const tp = latestValue("tp");
+        if ([tn, fp, fn, tp].some((v) => v === null || Number.isNaN(v))) {
+          confusionPlot.innerHTML = "<p class='interactive-error'>Confusion matrix data is unavailable for this run.</p>";
+        } else {
+          const matrix = [
+            [tn, fp],
+            [fn, tp],
+          ];
+          const labels = [
+            ["TN", "FP"],
+            ["FN", "TP"],
+          ];
+          const textMatrix = labels.map((row, i) =>
+            row.map((label, j) => `${label}<br>${matrix[i][j].toLocaleString()}`)
+          );
+          const confusionTrace = {
+            z: matrix,
+            x: ["Actual Real", "Actual Fake"],
+            y: ["Predicted Real", "Predicted Fake"],
+            type: "heatmap",
+            colorscale: "Blues",
+            showscale: false,
+            text: textMatrix,
+            texttemplate: "%{text}",
+            hovertemplate: "Actual %{x}<br>Predicted %{y}<br>Count %{z:.0f}<extra></extra>",
+          };
+          const confusionLayout = {
+            title: { text: "Confusion Matrix (Latest Epoch)", font: { size: 16 } },
+            margin: { t: 40, r: 20, b: 70, l: 80 },
+            xaxis: { title: "Actual Class" },
+            yaxis: { title: "Predicted Class" },
+            paper_bgcolor: "rgba(8, 14, 24, 0)",
+            plot_bgcolor: "rgba(8, 14, 24, 0.35)",
+            font: { family: baseFont, color: "#dce8ff" },
+          };
+          Plotly.newPlot(confusionPlot, [confusionTrace], confusionLayout, {
+            displaylogo: false,
+            responsive: true,
+          });
+        }
+        // Aggregated stats plotting
+        const statLabels = stats ? Object.keys(stats) : [];
+        if (!statLabels.length) {
+          statsPlot.innerHTML = "<p class='interactive-error'>No history yet. Run more analyses to populate this view.</p>";
+        } else {
+          const statValues = statLabels.map((label) => stats[label]);
+          const barTrace = {
+            x: statLabels,
+            y: statValues,
+            type: "bar",
+            marker: {
+              color: statLabels.map((label) =>
+                label && label.toLowerCase().includes("fake") ? "#ff6f6f" : "#43ffb6"
+              ),
+            },
+            hovertemplate: "%{x}: %{y}<extra></extra>",
+          };
+          const barLayout = {
+            title: { text: "Result History", font: { size: 16 } },
+            margin: { t: 40, r: 20, b: 50, l: 60 },
+            xaxis: { title: "Videos" },
+            yaxis: { title: "Count" },
+            paper_bgcolor: "rgba(8, 14, 24, 0)",
+            plot_bgcolor: "rgba(8, 14, 24, 0.35)",
+            font: { family: baseFont, color: "#dce8ff" },
+          };
+          Plotly.newPlot(statsPlot, [barTrace], barLayout, {
+            displaylogo: false,
+            responsive: true,
+            scrollZoom: false,
+          });
+        }
+      };
+
+      // Load and render the interactive heatmap
+      const loadInteractiveHeatmap = async (container, url, stats = {}) => {
+        container.classList.add("visible");
+        container.innerHTML = "<p class='interactive-loading'>Rendering interactive heatmap…</p>";
+        try {
+          await ensurePlotly();
+          const payloadRes = await fetch(url, { headers: { "Accept": "application/json" } });
+          if (!payloadRes.ok) {
+            throw new Error("Interactive payload not available yet.");
+          }
+          const payload = await payloadRes.json();
+          renderInteractiveHeatmap(container, payload, stats);
+        } catch (err) {
+          container.innerHTML = `<p class='interactive-error'>${err.message || "Failed to load interactive payload."}</p>`;
+        }
+      };
+
+      // Heatmap button click handler
+      heatmapBtn.addEventListener("click", async () => {
+        heatmapContent.textContent = "Loading…";
+        openHeatmapsection();
+        try {
+          const res = await fetch("{% url 'heatmap' %}?mode=json", { headers: { "Accept": "application/json" } });
+          const contentType = res.headers.get("content-type") || "";
+          if (!res.ok || !contentType.includes("application/json")) {
+            throw new Error("Session expired or unexpected response. Please sign in again.");
+          }
+          const data = await res.json();
+          if (!data.exists || (!data.image_url && !data.image_data)) {
+            heatmapContent.innerHTML = "<p class='bad-news'>Heatmap not generated yet. Run training + visualize script first.</p>";
+            return;
+          }
+          const pngSrc = data.image_data || `${data.image_url}${data.timestamp ? `?v=${data.timestamp}` : `?t=${Date.now()}`}`;
+          const imageCacheBust = data.timestamp ? `?v=${data.timestamp}` : `?t=${Date.now()}`;
+          const interactiveCacheBust = data.interactive_timestamp ? `?v=${data.interactive_timestamp}` : imageCacheBust;
+            const inlinePayload = data.interactive_payload;
+            const interactiveAvailable = Boolean(
+              (inlinePayload && typeof inlinePayload === "object") ||
+              (data.interactive_available && data.interactive_url)
+            );
+          if (interactiveAvailable) {
+            heatmapContent.innerHTML = `
+              <div class="heatmap-section">
+                <div class="interactive-container visible" id="interactive-container">
+                  <p class="interactive-loading">Rendering interactive heatmap…</p>
+                </div>
+                <div class="heatmap-controls">
+                  <button type="button" class="inline-btn" id="overview-toggle">Show Static Overview</button>
+                </div>
+                <div class="overview-container" id="overview-container">
+                  <img src="${pngSrc}" alt="Training Heatmap Overview">
+                </div>
+              </div>
+            `;
+            const interactiveContainer = document.getElementById("interactive-container");
+            const overviewToggle = document.getElementById("overview-toggle");
+            const overviewContainer = document.getElementById("overview-container");
+            let overviewVisible = false;
+
+            overviewToggle.addEventListener("click", () => {
+              overviewVisible = !overviewVisible;
+              overviewContainer.classList.toggle("visible", overviewVisible);
+              overviewToggle.textContent = overviewVisible ? "Hide Static Overview" : "Show Static Overview";
+            });
+
+            const interactiveUrl = data.interactive_url ? `${data.interactive_url}${interactiveCacheBust}` : null;
+            if (inlinePayload) {
+              try {
+                await ensurePlotly();
+                renderInteractiveHeatmap(interactiveContainer, inlinePayload, data.video_stats || {});
+              } catch (plotErr) {
+                interactiveContainer.innerHTML = `<p class='interactive-error'>${plotErr.message || "Failed to load interactive payload."}</p>`;
+              }
+            } else if (interactiveUrl) {
+              await loadInteractiveHeatmap(interactiveContainer, interactiveUrl, data.video_stats || {});
+            } else {
+              interactiveContainer.innerHTML = "<p class='interactive-error'>Interactive payload is not accessible right now.</p>";
+            }
+          } else {
+            heatmapContent.innerHTML = `
+              <div class="heatmap-preview">
+                <img src="${pngSrc}" alt="Training Heatmap">
+                <p class="interactive-error">Interactive payload not found. Run the latest visualize script to generate it.</p>
+              </div>
+            `;
+          }
+        } catch (err) {
+          heatmapContent.innerHTML = `<p class='bad-news'>${err.message || "Failed to load heatmap."}</p>`;
+        }
+      });
+      // Close heatmap section handlers
+      closesection.addEventListener("click", () => closeHeatmapsection());
+      heatmapsection.addEventListener("click", (e) => {
+        if (e.target === heatmapsection) closeHeatmapsection();
+      });
+    </script>
+  </body>
+</html>

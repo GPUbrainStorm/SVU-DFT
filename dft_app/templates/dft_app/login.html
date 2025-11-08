@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Friendly login screen that mirrors the main app styling -->
+    <meta charset="utf-8">
+    <title>DFT Analyzer · Sign In</title>
+    <style>
+      :root {
+        --bg: #05060a;
+        --panel: rgba(16, 24, 38, 0.92);
+        --accent: #2bd1ff;
+        --accent-soft: rgba(43, 209, 255, 0.25);
+        --text: #dce8ff;
+        --muted: #7f8ea8;
+        --error: #ff6f6f;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Roboto, sans-serif;
+        background: radial-gradient(circle at top, rgba(15, 35, 60, 0.8), var(--bg));
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 16px;
+      }
+      .section {
+        width: min(440px, 100%);
+        background: var(--panel);
+        border: 1px solid rgba(63, 137, 176, 0.35);
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), inset 0 0 30px var(--accent-soft);
+        border-radius: 20px;
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+      .section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(120deg, rgba(43, 209, 255, 0.25), transparent 45%, rgba(67, 255, 182, 0.18));
+        mix-blend-mode: screen;
+        opacity: 0.6;
+      }
+      form {
+        display: grid;
+        gap: 18px;
+        position: relative;
+        z-index: 1;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(26px, 6vw, 34px);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      p.subtitle {
+        margin: 8px 0 28px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      label {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--muted);
+      }
+      input[type="text"],
+      input[type="password"] {
+        padding: 14px;
+        background: rgba(8, 14, 24, 0.85);
+        border: 1px solid rgba(43, 209, 255, 0.35);
+        border-radius: 12px;
+        color: var(--text);
+      }
+      button {
+        padding: 14px 28px;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1.6px;
+        color: var(--text);
+        background: linear-gradient(120deg, rgba(43, 209, 255, 0.85), rgba(67, 255, 182, 0.75));
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        box-shadow: 0 12px 30px rgba(43, 209, 255, 0.2);
+      }
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 36px rgba(43, 209, 255, 0.35);
+      }
+      .errorlist {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 13px;
+        color: var(--error);
+      }
+      .errorlist li {
+        margin-bottom: 4px;
+      }
+      .footer-note {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 12px;
+        text-align: center;
+      }
+      @media (max-width: 600px) {
+        .section { padding: 26px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="section">
+      <h1>Welcome!</h1>
+      <p class="subtitle">Sign in with the admin account to reach the dashboard.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div>
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username.errors }}
+          {{ form.username }}
+        </div>
+        <div>
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password.errors }}
+          {{ form.password }}
+        </div>
+        <button type="submit">Sign In</button>
+      </form>
+      <p class="footer-note">This is an educational project. Please don't misuse it.</p>
+    </main>
+  </body>
+</html>

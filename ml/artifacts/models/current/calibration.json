@@ -1,0 +1,28 @@
+{
+  "type": "temperature_scaling",
+  "T": 2.086172,
+  "threshold": 0.742573,
+  "val_counts": {
+    "0": 450,
+    "1": 1641
+  },
+  "val_metrics_at_thr": {
+    "precision": 0.990554,
+    "recall": 0.958562,
+    "f1": 0.974295,
+    "accuracy": 0.960306,
+    "specificity": 0.966667,
+    "balanced_accuracy": 0.962614,
+    "mcc": 0.889611,
+    "roc_auc": 0.993095,
+    "pr_auc": 0.99804,
+    "brier": 0.023683,
+    "tp": 1573,
+    "fp": 15,
+    "tn": 435,
+    "fn": 68
+  },
+  "k_per_video": 5,
+  "policy": "min_precision",
+  "min_precision": 0.99
+}

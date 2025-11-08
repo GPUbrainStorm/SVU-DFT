@@ -1,0 +1,69 @@
+{
+  "train_crops": "data/crops/train",
+  "val_crops": "data/crops/val",
+  "out": "ml/artifacts/models/current/weights.pt",
+  "epochs": 50,
+  "bs": 64,
+  "lr": 0.0001,
+  "seed": 42,
+  "deterministic": false,
+  "k_per_video": 5,
+  "keep_last": 5,
+  "op_policy": "max_f1",
+  "min_precision": 0.999,
+  "scheduler": "cosine",
+  "step_size": 5,
+  "gamma": 0.1,
+  "clip_norm": 1.0,
+  "use_weighted_sampler": true,
+  "use_tensorboard": false,
+  "env": {
+    "python": "3.11.14",
+    "torch": "2.5.1+cu121",
+    "torchvision": "0.20.1+cu121",
+    "cuda_available": "True",
+    "cuda_version": "12.1",
+    "cudnn_version": "90100",
+    "platform": "Windows-10-10.0.26200-SP0"
+  },
+  "train_counts": {
+    "0": 1578,
+    "1": 6196
+  },
+  "val_counts": {
+    "0": 450,
+    "1": 1641
+  },
+  "last_calibration": {
+    "calibration": {
+      "val_crops": "data/crops/val",
+      "weights": "ml/artifacts/models/current/weights.pt",
+      "out_dir": "ml/artifacts/models/current",
+      "device": "cuda",
+      "seed": 42,
+      "deterministic": false,
+      "k_per_video": 5,
+      "bs": 64,
+      "num_workers": 4,
+      "policy": "min_precision",
+      "min_precision": 0.99,
+      "topk_frac": 0.3,
+      "topk_min": 8,
+      "topk_max": 32
+    },
+    "env": {
+      "python": "3.11.14",
+      "torch": "2.5.1+cu121",
+      "torchvision": "0.20.1+cu121",
+      "cuda_available": "True",
+      "cuda_version": "12.1",
+      "cudnn_version": "90100",
+      "platform": "Windows-10-10.0.26200-SP0"
+    },
+    "val_counts": {
+      "0": 450,
+      "1": 1641
+    },
+    "weights": "D:\\SVU-PR2\\Django-Project\\DFT\\ml\\artifacts\\models\\current\\weights.pt"
+  }
+}
